@@ -1,0 +1,16 @@
+.git
+.venv
+.venv-viejo
+venv
+__pycache__
+*.pyc
+.env
+tests
+docs
+vectorstore
+vectorstore_sim
+Tareas
+Modulo_1
+presupuesto
+prompts
+*.jsonl
