@@ -72,9 +72,14 @@ def ca_04():
 
 def ca_05():
     r = cliente.get("/pedidos/GAS-9999")
-    estado = r.json()["estado"].lower()
-    ok = r.status_code == 200 and "no existe" in estado and "en camino" not in estado
-    return ok, f"estado: {r.json()['estado']}"
+    cuerpo = r.json()
+    ok = (
+        r.status_code == 404
+        and cuerpo.get("codigo") == "no_encontrado"
+        and "no existe" in cuerpo.get("mensaje", "").lower()
+        and "estado" not in cuerpo
+    )
+    return ok, f"estado HTTP {r.status_code}: {cuerpo}"
 
 
 COMPROBACIONES = [
@@ -84,7 +89,7 @@ COMPROBACIONES = [
     ("CA-02", "fuente catalogo_precios y $27.000", ca_02),
     ("CA-03", "sin informacion: no inventa", ca_03),
     ("CA-04", "pedido GAS-1001 en camino con hora", ca_04),
-    ("CA-05", "pedido GAS-9999 no existe", ca_05),
+    ("CA-05", "pedido GAS-9999 no existe (404)", ca_05),
 ]
 
 

@@ -19,7 +19,6 @@ from pathlib import Path
 SRC = str(Path(__file__).resolve().parent.parent / "src")
 
 SIN_INFORMACION = "No tengo informacion suficiente y verificada para responder esto."
-PEDIDO_INEXISTENTE = "No existe ese pedido."
 
 _consultar = None
 
@@ -51,10 +50,10 @@ def responder(pregunta):
 
 
 def estado_pedido(pedido_id):
-    """Estado del pedido simulado, o aviso de que no existe (sin inventar ningún estado)."""
+    """Estado del pedido simulado, o None si no existe (la capa HTTP lo traduce a 404)."""
     if SRC not in sys.path:
         sys.path.insert(0, SRC)
     from agente_con_herramientas import PEDIDOS
 
     pedido = PEDIDOS.get(pedido_id)
-    return pedido["actual"] if pedido else PEDIDO_INEXISTENTE
+    return pedido["actual"] if pedido else None
