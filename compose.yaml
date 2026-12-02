@@ -1,0 +1,23 @@
+name: asistente-gas
+
+services:
+  api:
+    build: .
+    image: asistente-gas/api:0.3
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ENTORNO: ${ENTORNO:-desarrollo}
+      SERVICIO_MODO: ${SERVICIO_MODO:-simulado}
+    ports:
+      - "8000:8000"
+
+  interfaz:
+    build: ./interfaz
+    image: asistente-gas/interfaz:0.1
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8080:8000"
+    depends_on:
+      api:
+        condition: service_healthy
