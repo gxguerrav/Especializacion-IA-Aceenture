@@ -76,7 +76,7 @@ class EmbeddingsLexicos(Embeddings):
 
     DIMENSION = 256
     PALABRAS_VACIAS = {"de", "el", "la", "los", "las", "a", "en", "un", "una", "y", "o", "que",
-                       "mi", "es", "para", "con", "por", "se", "del", "al", "cual", "como"}
+                       "mi", "es", "para", "con", "por", "se", "del", "al", "cual", "como", "gas"}
 
     @classmethod
     def _palabras(cls, texto):
@@ -89,7 +89,10 @@ class EmbeddingsLexicos(Embeddings):
                 continue
             if palabra in ("kilo", "kilos"):
                 palabra = "kg"
-            elif palabra in ("cuesta", "cuanto", "costo", "valor"):
+            elif palabra in ("valor", "precio"):
+                palabras.extend(["precio", "precio"])  # pesa como "cuanto cuesta"
+                continue
+            elif palabra in ("cuesta", "cuanto", "costo", "vale"):
                 palabra = "precio"  # sinonimos minimos del dominio, solo para el modo simulado
             elif len(palabra) > 3 and palabra.endswith("s"):
                 palabra = palabra[:-1]

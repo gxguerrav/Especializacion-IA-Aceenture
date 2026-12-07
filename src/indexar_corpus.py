@@ -36,16 +36,17 @@ CORPUS = [
     {
         "fuente": "catalogo_precios",
         "texto": (
-            "Vendemos cilindros de gas de 5 kg a $12.000, de 11 kg a $20.000, de "
-            "15 kg a $27.000 y de 45 kg a $75.000. No existen otros tamanos ni "
-            "precios fuera de este catalogo."
+            "Precio de los cilindros de gas: el precio de 5 kg es $12.000, el de "
+            "11 kg $20.000, el de 15 kg $27.000 y el de 45 kg $75.000. No existen "
+            "otros tamanos ni precios fuera de este catalogo."
         ),
     },
     {
         "fuente": "despacho",
         "texto": (
-            "El despacho a domicilio es gratuito para todos los pedidos. Para "
-            "agendar la entrega necesitamos la direccion completa del cliente."
+            "El despacho a domicilio es gratuito para todos los pedidos: su costo "
+            "es cero y no hay precio de despacho. Para agendar la entrega "
+            "necesitamos la direccion completa del cliente."
         ),
     },
     {
