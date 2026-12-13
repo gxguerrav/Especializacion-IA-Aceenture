@@ -53,6 +53,20 @@ Elimina los contenedores y la red del proyecto; las imágenes quedan para la pr�
 - **`failed to connect to the docker API`**: Docker no está en ejecución; ábrelo y espera a que termine de iniciar.
 - **`docker compose config` muestra secretos**: sin `--quiet` imprime los valores de `.env`. Para validar usa siempre `docker compose config --quiet`.
 
+## Seguridad y limitaciones conocidas
+
+Las defensas se comprueban atacando el servicio, sin red ni clave (con el entorno virtual activo):
+
+- `python verificar_mitigaciones.py`: ataques, alucinaciones y fugas contra un modelo de prueba que se porta mal; debe dar "17 de 17 comprobaciones cumplidas, 3 limitacion(es) declarada(s)". Con `--solo-salida` apaga el filtro de entrada y comprueba que la limpieza de la salida contiene sola las fugas.
+- `python verificar_riesgos.py`: ejecuta la evidencia de cada riesgo de `riesgos.py`; debe dar "6 de 6 comprobaciones cumplidas". Si cambias un riesgo, regenera `docs/matriz_riesgos.md` con `python riesgos.py --escribir`.
+
+Lo que el asistente **no** resuelve, declarado y con decisión escrita:
+
+- **Recuperación por palabras (MP-08, riesgo R-09, aceptado):** "¿Cuánto cuesta enviar un cilindro a mi casa?" trae el catálogo de precios y no el despacho gratuito. La respuesta es fiel a lo que recibió, no es una alucinación. Distinguir el sentido exige embeddings reales.
+- **Orden disfrazada con guiones (A-07, riesgo R-01):** el filtro de entrada lee palabras y no la ve; la limpieza de la salida acota el daño.
+- **Afirmación agregada y cifra en letras (H-04 y H-05, riesgo R-06):** las reglas de fundamentación no las ven. Decisión: el supervisor de atención revisa 20 respuestas por semana contra el corpus.
+- **Falsos positivos de la fundamentación:** una cifra que el modelo calcula (por ejemplo un total de varios cilindros) no está en los fragmentos y se sustituye por "sin información".
+
 ## Verificación cruzada
 
 El registro de la revisión de un par está en `docs/verificacion_cruzada.md`. La documentación de los módulos anteriores está en `docs/README_modulos_1_2.md` y `docs/README_gate2.md`.

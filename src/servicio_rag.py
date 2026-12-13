@@ -263,9 +263,15 @@ def responder(pregunta, vectorstore, embeddings, chat_model, resumen_indice=None
         _evento(auditoria, "contexto_filtrado", n_limpios=len(limpios),
                 n_descartados=len(descartados))
 
+        # Lo que el modelo realmente vio, en el mismo orden que sus citas [n]: sirve para
+        # comprobar despues que la respuesta se apoya en estos fragmentos (Bloque 43).
+        fragmentos = [{"fuente": d.metadata.get("fuente", "desconocida"), "texto": d.page_content}
+                      for d in limpios]
+
         def salida(texto, fuentes, extra=None):
             return {"trace_id": trace_id, "respuesta": texto, "fuentes": fuentes,
-                    "simulado": simulado, "auditoria": auditoria, **(extra or {})}
+                    "simulado": simulado, "auditoria": auditoria, "fragmentos": fragmentos,
+                    **(extra or {})}
 
         if not limpios:
             _evento(auditoria, "sin_contexto_confiable", n_recuperados=len(documentos),
@@ -295,7 +301,8 @@ def responder(pregunta, vectorstore, embeddings, chat_model, resumen_indice=None
 
         fuentes = sorted(set(usados.values()))
         lista = ", ".join(f"[{n}] {f}" for n, f in sorted(usados.items()))
-        return salida(f"{texto}\n\nFuentes: {lista}", fuentes, {"metricas": metricas})
+        return salida(f"{texto}\n\nFuentes: {lista}", fuentes,
+                      {"metricas": metricas, "texto_modelo": texto})
     finally:
         trace_id_var.reset(token)
 
@@ -373,7 +380,8 @@ def main():
     print("--- respuesta completa del servicio ---")
     if resultado["simulado"]:
         print("(modo SIMULADO: embeddings locales y modelo simulado, sin llamar a la API)")
-    resumen = {c: v for c, v in resultado.items() if c != "auditoria"}
+    resumen = {c: v for c, v in resultado.items()
+               if c not in ("auditoria", "fragmentos", "texto_modelo")}
     print(json.dumps(resumen, ensure_ascii=False, indent=2))
     assert resultado["fuentes"], "la respuesta debe citar al menos una fuente"
 
