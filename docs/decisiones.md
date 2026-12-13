@@ -12,9 +12,9 @@ Cada decisión dice qué se decidió, por qué, qué se descartó y qué cuesta.
 ## D-02 Modo simulado por omisión
 - **Estado:** vigente
 - **Contexto:** Las pruebas y las demostraciones no pueden depender de un servicio externo ni de una clave.
-- **Decisión:** SERVICIO_MODO vale simulado por omisión. El modo real se activa con SERVICIO_MODO=real y exige GEMINI_API_KEY; /salud informa el modo y si hay clave, sin mostrarla.
-- **Alternativas descartadas:** Exigir siempre el modelo real: impide ejecutar el proyecto y sus pruebas sin clave. Elegir el modo según haya clave o no: el comportamiento cambiaría sin que nadie lo decida.
-- **Costo:** Las respuestas simuladas son frases del corpus y no texto generado, así que una demostración en modo simulado no muestra la calidad del modelo real.
+- **Decisión:** SERVICIO_MODO vale simulado por omisión. El modo real se activa con SERVICIO_MODO=real y exige GEMINI_API_KEY; con el modo real y sin clave, /consultas responde 503 modelo_no_disponible; /salud informa el modo y si hay clave, sin mostrarla.
+- **Alternativas descartadas:** Exigir siempre el modelo real: impide ejecutar el proyecto y sus pruebas sin clave. Elegir el modo según haya clave o no, o caer al simulado si falta: el comportamiento cambiaría sin que nadie lo decida y se entregarían respuestas que nadie pidió.
+- **Costo:** Las respuestas simuladas son frases del corpus y no texto generado, así que una demostración en modo simulado no muestra la calidad del modelo real. Quien pide el modo real sin clave recibe un error en vez de una respuesta.
 
 ## D-03 Un contrato en cada borde y errores uniformes
 - **Estado:** vigente

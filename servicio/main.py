@@ -24,6 +24,7 @@ registrar(app)
 ERRORES = {
     404: {"model": ErrorRespuesta, "description": "El recurso no existe."},
     422: {"model": ErrorRespuesta, "description": "Entrada invalida."},
+    503: {"model": ErrorRespuesta, "description": "El modelo no esta disponible."},
 }
 
 
@@ -38,7 +39,7 @@ def salud():
     response_model=Respuesta,
     tags=["consultas"],
     summary="Consultar el corpus",
-    responses={422: ERRORES[422]},
+    responses={422: ERRORES[422], 503: ERRORES[503]},
 )
 def consultar(consulta: Consulta):
     """Devuelve la respuesta y los documentos que la respaldan (RF-01, RF-02)."""
@@ -51,7 +52,7 @@ def consultar(consulta: Consulta):
     response_model=EstadoPedido,
     tags=["pedidos"],
     summary="Consultar el estado de un pedido",
-    responses=ERRORES,
+    responses={404: ERRORES[404], 422: ERRORES[422]},
 )
 def consultar_pedido(
     pedido_id: Annotated[

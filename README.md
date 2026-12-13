@@ -80,6 +80,12 @@ python -m pytest -q
 
 Ejecuta lo que hay en `tests/`: el servicio por HTTP, las defensas, la recuperación, la supervisión y las pruebas del propio verificador del README. No usa Docker, red ni clave. Debe terminar sin fallos. `prompts/test_consistencia.py` llama a Gemini y no entra en este comando; `pytest.ini` fija esa elección.
 
+Para la defensa del Gate 3 hay tres comandos más (el informe vive en `docs/gate3.md`):
+
+- `python medir_guion.py`: mide el guion `docs/defensa.md` contra el proyecto (tiempo, identificadores, cifras, tecnologías); debe dar "9 de 9 comprobaciones cumplidas".
+- `python ensayo_demo.py`: ensaya los siete pasos de la demostración con cronómetro y necesita los puertos 8000 y 8001 libres; con `--respaldo` escribe `docs/demo_respaldo.md` y con `--comprobar` falla si ese respaldo está viejo.
+- `python verificar_gate3.py --con-docker --escribir`: ejecuta todas las comprobaciones, calcula el puntaje con `rubrica_gate3.py` y escribe el informe. Sin `--con-docker` el resultado es provisional.
+
 Para comprobar que la referencia de la API está al día: `python generar_api_md.py --comprobar`. Para comprobar que este README no miente: `python verificar_readme.py` debe terminar con "8 de 8 comprobaciones cumplidas". El diario de lo que faltaba está en `docs/diario_de_friccion.md`; `python contar_friccion.py --readme README.md` comprueba que cada sección que pidió exista.
 
 ## Cómo detener
@@ -95,7 +101,7 @@ Elimina los contenedores y la red del proyecto; las imágenes quedan para la pr�
 El detalle de cada una, con las alternativas descartadas y lo que cuesta, está en `docs/decisiones.md`. El análisis del modelo está en `docs/decision-arquitectura.md`.
 
 - **Recuperación por palabras, sin embeddings reales (D-01).** El corpus es pequeño y se quiere un resultado repetible, sin red ni claves. El costo está en las limitaciones: no distingue el sentido ni reconoce sinónimos.
-- **Modo simulado por omisión (D-02).** Las pruebas y la demostración no dependen de un servicio externo. El modelo real se activa con `SERVICIO_MODO=real` y exige `GEMINI_API_KEY`. Cuesta que las respuestas simuladas sean frases del corpus y no texto generado.
+- **Modo simulado por omisión (D-02).** Las pruebas y la demostración no dependen de un servicio externo. El modelo real se activa con `SERVICIO_MODO=real` y exige `GEMINI_API_KEY`; sin ella, `/consultas` responde 503 `modelo_no_disponible` en vez de contestar con otro modelo sin avisar. Cuesta que las respuestas simuladas sean frases del corpus y no texto generado.
 - **Un contrato en cada borde (D-03).** La entrada se valida con pydantic y los errores tienen siempre la misma forma y nombran el campo, sin repetir lo que envió quien consulta (`servicio/errores.py`).
 - **Defensa en capas, no solo un prompt (D-04).** Un filtro revisa la entrada, otro los fragmentos recuperados y otro la salida; además se descarta la respuesta que no se apoya en el corpus. Los registros guardan longitudes y conteos, nunca el texto de la pregunta.
 - **Todo reembolso pasa por una persona (D-05).** Ninguno se ejecuta sin la aprobación de un supervisor humano (`src/supervision.py`, riesgo R-10). Cuesta velocidad a cambio de control.
@@ -127,6 +133,7 @@ Lo que el asistente **no** hace está en `docs/limitaciones.md`, con su origen, 
 - `tests/`: pruebas parciales y por HTTP.
 - `docs/`: fichas, matrices, registros y decisiones del proyecto.
 - `verificar_*.py`: comprobaciones ejecutables de cada entrega.
+- `medir_guion.py`, `ensayo_demo.py`, `rubrica_gate3.py` y `verificar_gate3.py`: la defensa del Gate 3 y su verificador.
 - `compose.yaml` y `Dockerfile`: cómo se construye y se levanta.
 - `.env.example`: plantilla de variables de entorno.
 

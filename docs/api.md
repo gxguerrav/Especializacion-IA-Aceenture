@@ -68,6 +68,7 @@ Devuelve la respuesta y los documentos que la respaldan (RF-01, RF-02).
 |--------|-------------|
 | 200 | Respuesta correcta. |
 | 422 | Entrada invalida. |
+| 503 | El modelo no esta disponible. |
 
 **Ejemplos**
 

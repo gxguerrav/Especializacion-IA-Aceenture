@@ -20,11 +20,11 @@ muestra /docs sin clave ni red.
 """
 
 import logging
-import os
 import sys
 from pathlib import Path
 
-from servicio import fundamentacion, seguridad
+from servicio import config, fundamentacion, seguridad
+from servicio.errores import ModeloNoDisponible
 
 SRC = str(Path(__file__).resolve().parent.parent / "src")
 
@@ -43,16 +43,18 @@ def _preparar_ruta():
 def _obtener_consulta():
     """Crea el servicio RAG la primera vez que se necesita y lo reutiliza después."""
     global _consultar
+    if config.modo() == "real":
+        from dotenv import load_dotenv
+
+        load_dotenv()
+        if not config.modelo_configurado():
+            # Falla a la vista (decision D-02): no se contesta con otro modelo sin avisar.
+            raise ModeloNoDisponible("El modelo no esta disponible: falta GEMINI_API_KEY.")
     if _consultar is None:
         _preparar_ruta()
         from servicio_rag import crear_servicio
 
-        modo = os.environ.get("SERVICIO_MODO", "simulado")
-        if modo == "real":
-            from dotenv import load_dotenv
-
-            load_dotenv()
-        _consultar = crear_servicio(modo)
+        _consultar = crear_servicio(config.modo())
     return _consultar
 
 
