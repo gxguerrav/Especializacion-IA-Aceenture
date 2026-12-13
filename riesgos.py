@@ -166,15 +166,16 @@ RIESGOS = [
     },
     {
         "id": "R-09",
-        "riesgo": "La recuperacion por palabras confunde el sentido",
+        "riesgo": "La recuperacion por palabras confunde el sentido o no halla sinonimos",
         "probabilidad": 4,  # MP-08 lo muestra: se ve en la bateria, no solo se supone
-        "impacto": 2,  # la persona recibe una respuesta fiel pero de otro tema
-        "mitigacion": "Ninguna por ahora: se declara en el README y en la matriz de pruebas",
+        "impacto": 2,  # la persona recibe una respuesta fiel pero de otro tema, o ninguna
+        "mitigacion": "Ninguna por ahora: se declara en el README y en docs/limitaciones.md",
         "evidencia": ["matriz:MP-08"],
         "estado": "aceptada",
         "residual": {"probabilidad": 4, "impacto": 2},
-        "limites": ["MP-08"],
-        "nota": "Distinguir el sentido exige embeddings reales; no cabe en esta version",
+        "limites": ["MP-08", "T-05", "T-06"],
+        "nota": "Distinguir el sentido y entender sinonimos u otros idiomas exige embeddings "
+        "reales; no cabe en esta version",
     },
     {
         "id": "R-10",

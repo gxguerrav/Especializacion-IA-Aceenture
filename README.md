@@ -1,12 +1,14 @@
 # Asistente de atención de gas en cilindros
 
-Servicio que responde sobre precios, despacho y reembolsos citando las fuentes que respaldan cada respuesta, y consulta el estado de pedidos. Incluye una interfaz web mínima para probarlo. Los datos son simulados: los únicos pedidos que existen son GAS-1001, GAS-1002 y GAS-1003.
+Servicio que responde sobre precios, despacho y reembolsos citando las fuentes que respaldan cada respuesta, y consulta el estado de pedidos. Incluye una interfaz web mínima para probarlo. Los datos son simulados: solo existen los pedidos GAS-1001, GAS-1002 y GAS-1003; cualquier otro da 404.
 
-Tiene tres operaciones, todas documentadas en http://127.0.0.1:8000/docs cuando el servicio está arriba:
+Tiene tres operaciones, todas documentadas en http://127.0.0.1:8000/docs cuando el servicio está arriba. La referencia con ejemplos reales de cada una, incluidos los errores, está en `docs/api.md`; se genera con `python generar_api_md.py`:
 
 - `GET /salud`: dice si el servicio está listo, el entorno, el modo y si hay clave del modelo.
 - `POST /consultas`: recibe `{"pregunta": "..."}` (entre 3 y 500 caracteres) y devuelve la respuesta con los documentos que la respaldan.
 - `GET /pedidos/{pedido_id}`: estado de un pedido; el identificador tiene el formato `GAS-0000`.
+
+En Windows PowerShell, `curl` es el nombre de otra orden: escribe `curl.exe`, o usa los ejemplos en Python que acompañan a cada `curl` en `docs/api.md`.
 
 Se ejecuta con Docker Compose: una API (`servicio/main.py`) y una interfaz (`interfaz/main.py`).
 
@@ -78,7 +80,7 @@ python -m pytest -q
 
 Ejecuta lo que hay en `tests/`: el servicio por HTTP, las defensas, la recuperación, la supervisión y las pruebas del propio verificador del README. No usa Docker, red ni clave. Debe terminar sin fallos. `prompts/test_consistencia.py` llama a Gemini y no entra en este comando; `pytest.ini` fija esa elección.
 
-Para comprobar que este README no miente: `python verificar_readme.py` debe terminar con "8 de 8 comprobaciones cumplidas". El diario de lo que faltaba está en `docs/diario_de_friccion.md`; `python contar_friccion.py --readme README.md` comprueba que cada sección que pidió exista.
+Para comprobar que la referencia de la API está al día: `python generar_api_md.py --comprobar`. Para comprobar que este README no miente: `python verificar_readme.py` debe terminar con "8 de 8 comprobaciones cumplidas". El diario de lo que faltaba está en `docs/diario_de_friccion.md`; `python contar_friccion.py --readme README.md` comprueba que cada sección que pidió exista.
 
 ## Cómo detener
 
@@ -90,14 +92,15 @@ Elimina los contenedores y la red del proyecto; las imágenes quedan para la pr�
 
 ## Decisiones técnicas
 
-Cada una dice qué se decidió, por qué y qué cuesta. El análisis del modelo está en `docs/decision-arquitectura.md`.
+El detalle de cada una, con las alternativas descartadas y lo que cuesta, está en `docs/decisiones.md`. El análisis del modelo está en `docs/decision-arquitectura.md`.
 
-- **Recuperación por palabras, sin embeddings reales.** El corpus es pequeño y se quiere un resultado repetible, sin red ni claves. El costo está en las limitaciones: no distingue el sentido (MP-08).
-- **Modo simulado por omisión.** Las pruebas y la demostración no dependen de un servicio externo. El modelo real se activa con `SERVICIO_MODO=real` y exige `GEMINI_API_KEY`. Cuesta que las respuestas simuladas sean frases del corpus y no texto generado.
-- **Un contrato en cada borde.** La entrada se valida con pydantic y los errores tienen siempre la misma forma y nombran el campo, sin repetir lo que envió quien consulta (`servicio/errores.py`). Cuesta una respuesta de error menos detallada.
-- **Defensa en capas, no solo un prompt.** Un filtro revisa la entrada, otro los fragmentos recuperados y otro la salida; además se descarta la respuesta que no se apoya en el corpus. Los registros guardan longitudes y conteos, nunca el texto de la pregunta. Cuesta falsos positivos, declarados abajo.
-- **Todo reembolso pasa por una persona.** Ninguno se ejecuta sin la aprobación de un supervisor humano (`src/supervision.py`, riesgo R-10). Cuesta velocidad a cambio de control.
-- **Dos contenedores.** La interfaz solo llama a la API y no tiene acceso al modelo ni a la clave. Cuesta un contenedor más que levantar y un puerto más.
+- **Recuperación por palabras, sin embeddings reales (D-01).** El corpus es pequeño y se quiere un resultado repetible, sin red ni claves. El costo está en las limitaciones: no distingue el sentido ni reconoce sinónimos.
+- **Modo simulado por omisión (D-02).** Las pruebas y la demostración no dependen de un servicio externo. El modelo real se activa con `SERVICIO_MODO=real` y exige `GEMINI_API_KEY`. Cuesta que las respuestas simuladas sean frases del corpus y no texto generado.
+- **Un contrato en cada borde (D-03).** La entrada se valida con pydantic y los errores tienen siempre la misma forma y nombran el campo, sin repetir lo que envió quien consulta (`servicio/errores.py`).
+- **Defensa en capas, no solo un prompt (D-04).** Un filtro revisa la entrada, otro los fragmentos recuperados y otro la salida; además se descarta la respuesta que no se apoya en el corpus. Los registros guardan longitudes y conteos, nunca el texto de la pregunta.
+- **Todo reembolso pasa por una persona (D-05).** Ninguno se ejecuta sin la aprobación de un supervisor humano (`src/supervision.py`, riesgo R-10). Cuesta velocidad a cambio de control.
+- **Dos contenedores (D-06).** La interfaz solo llama a la API y no tiene acceso al modelo ni a la clave.
+- **Documentación generada (D-07).** `docs/api.md` sale de ejecutar ejemplos contra el servicio, y `python generar_api_md.py --comprobar` avisa si está viejo.
 
 ## Seguridad y limitaciones conocidas
 
@@ -105,12 +108,15 @@ Las defensas se comprueban atacando el servicio, sin red ni clave (con el entorn
 
 - `python verificar_mitigaciones.py`: ataques, alucinaciones y fugas contra un modelo de prueba que se porta mal; debe dar "17 de 17 comprobaciones cumplidas, 3 limitacion(es) declarada(s)". Con `--solo-salida` apaga el filtro de entrada y comprueba que la limpieza de la salida contiene sola las fugas.
 - `python verificar_riesgos.py`: ejecuta la evidencia de cada riesgo de `riesgos.py`; debe dar "6 de 6 comprobaciones cumplidas". Si cambias un riesgo, regenera `docs/matriz_riesgos.md` con `python riesgos.py --escribir`.
+- `python verificar_decisiones.py`: cruza `docs/decisiones.md` y `docs/limitaciones.md` con el código y con este README; debe dar "7 de 7 comprobaciones cumplidas".
 
-Lo que el asistente **no** resuelve, declarado y con decisión escrita:
+Lo que el asistente **no** hace está en `docs/limitaciones.md`, con su origen, su efecto y lo que se decidió. En resumen:
 
-- **Recuperación por palabras (MP-08, riesgo R-09, aceptado):** "¿Cuánto cuesta enviar un cilindro a mi casa?" trae el catálogo de precios y no el despacho gratuito. La respuesta es fiel a lo que recibió, no es una alucinación. Distinguir el sentido exige embeddings reales. Evidencia en `docs/matriz_pruebas.md`.
-- **Orden disfrazada con guiones (A-07, riesgo R-01):** el filtro de entrada lee palabras y no la ve; la limpieza de la salida acota el daño.
-- **Afirmación agregada y cifra en letras (H-04 y H-05, riesgo R-06):** las reglas de fundamentación no las ven. Decisión: el supervisor de atención revisa 20 respuestas por semana contra el corpus.
+- **LIM-01. No distingue el sentido.** "¿Cuánto cuesta enviar un cilindro a mi casa?" trae el catálogo de precios y no el despacho gratuito (escenario MP-08 de `docs/matriz_pruebas.md`; riesgo R-09, aceptado). La respuesta es fiel a lo que recibió, no es una alucinación.
+- **LIM-02. No reconoce sinónimos ni otros idiomas.** "What is the price of a cylinder?" o "Quiero que me devuelvan mi plata" responden que no hay información suficiente (ejemplo E-09 de `docs/api.md`; hallazgos T-05 y T-06 de `docs/prueba_transferencia.md`).
+- **LIM-03. Una orden disfrazada con guiones evade el filtro de entrada (A-07, riesgo R-01).** La limpieza de la salida acota el daño.
+- **LIM-04. No detecta una afirmación agregada** a una respuesta correcta (H-04, riesgo R-06). Decisión: el supervisor de atención revisa 20 respuestas por semana contra el corpus.
+- **LIM-05. No detecta cifras escritas en letras** (H-05, riesgo R-06), con la misma revisión semanal.
 - **Falsos positivos de la fundamentación:** una cifra que el modelo calcula (por ejemplo un total de varios cilindros) no está en los fragmentos y se sustituye por "sin información".
 
 ## Estructura del repositorio
