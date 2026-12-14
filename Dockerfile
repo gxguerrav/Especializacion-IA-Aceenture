@@ -13,8 +13,8 @@ COPY servicio/ servicio/
 COPY src/ src/
 
 RUN useradd --create-home --uid 10001 app \
-    && mkdir /app/vectorstore_sim \
-    && chown app:app /app/vectorstore_sim
+    && mkdir /app/vectorstore_sim /app/vectorstore \
+    && chown app:app /app/vectorstore_sim /app/vectorstore
 USER app
 
 EXPOSE 8000
